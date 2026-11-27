@@ -10,11 +10,3 @@ authors.workspace = true
 [lib]
 name = "mqf_isa"
 path = "src/lib.rs"
-
-[[bin]]
-name = "morphism"
-path = "src/bin/morphism_gen.rs"
-
-[[bin]]
-name = "isa-encode"
-path = "src/bin/isa-encode.rs"
