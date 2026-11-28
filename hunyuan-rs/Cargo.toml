@@ -20,6 +20,12 @@ jni = "0.21"
 ttf-parser = "0.25"
 image = "0.25"
 base64 = "0.21"
+x25519-dalek = { version = "2", features = ["static_secrets"] }
+zeroize = "1"
+sha2 = "0.10"
+aes-gcm = "0.11"
+hkdf = "0.12"
+rand = "0.8"
 
 [target.'cfg(target_arch = "wasm32")'.dependencies]
 wasm-bindgen = "0.2"

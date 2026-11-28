@@ -260,3 +260,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - 修复方案：安装系统 dev 包（`libsodium-dev`、`libssl-dev`）提供 `/usr/lib/x86_64-linux-gnu/libsodium.so` 和 `libcrypto.so` 开发链接，链接器可直接找到，无需项目级符号链接。
   - hunyuan-rs src/bin/ 下有 16 个 .rs 文件但只声明了 6 个 bin；其中 clock_action.rs 和 cocoon_shell.rs 被 lib.rs 作为模块引用，其余 9 个为孤立源文件（不影响构建）。
   - hunyuan-rs Cargo.toml 声明 46 个 bin 时 40 个无源文件；清理后保留 6 个有源的；mqf-isa 声明 2 个 bin 全部无源，已清零。
+
+[Project Knowledge Summary]
+- Date: 2026-11-28
+- Context: Agent 将 hunyuan-rs crypto.rs 从系统 FFI (libsodium + libcrypto) 重写为纯 Rust crate，消除操作系统依赖
+- Category: Build Methods
+- Instructions:
+  - 纯 Rust 加密栈：X25519→x25519-dalek (需 features=["static_secrets"])、安全清零→zeroize、随机数→rand (OsRng)、SHA-256/512→sha2、AES-256-GCM→aes-gcm (aead 0.6, 用 Payload 结构体传 AAD 而非 encrypt_with_ad 方法)、HKDF-SHA256→hkdf。
+  - x25519-dalek 2.x 中 StaticSecret 需 features=["static_secrets"] 才导出；PublicKey 用 From<[u8; 32]> trait 构造，不用 from_bytes。
+  - aes-gcm 0.11 依赖 aead 0.6：Aead trait 在 aes_gcm::aead 下（需 alloc feature，默认开启）；encrypt/decrypt 接受 Payload{msg, aad} 而非单独 encrypt_with_ad 方法。
+  - 重写后构建不再链接 -lsodium/-lcrypto/-lssl；9 个 crypto 测试全部通过；任何机器（含无系统加密库的）可直接 cargo build。
