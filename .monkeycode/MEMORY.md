@@ -242,3 +242,21 @@ Entries discovered by the Agent during task execution should follow this format:
   - 坐标寻址: `解址` accepts a station symbol or `线键#段#位`; `#` is illegal in symbols so the two forms never collide. `设下一站`/`加路口` validate through 解址, and `一步` resolves the stored 下一站 before moving.
   - 3D 格: `格|线|段|位|动作|时刻|值` stores occupied cells; `加格` validates line/action/nonnegative address/valid time/nonempty value and rejects duplicates. `找格`/`格值` query cells. `找格时` matches a station's coordinates at the exact clock; `一步` order is 到站 → 格 → 调用 → 登车 → 路口 → 候刻, executes the cell action, then moves to 值 resolved by 解址.
   - CLI: `./bin/引擎 载 <目录>`, `排 <目录> <起> <止> <方向> <载具> <时刻> <容量> [耗时] [候车]`, `址 <目录> <站> <线> <段> <位>`, `格 <目录> <线> <段> <位> <动作> <时刻> <值>`, `刻 <目录> <HH:MM>`, `候 <目录> <分钟>`, `站候 <目录> <站> <分钟>`, `线候 <目录> <线键> <分钟>`, `站换 <目录> <站> <分钟>`, `调 <目录> <调用站> <被调站> <返回站> <参数> <结果>`, `路 <目录> <当前站> <下一站>`, `岔 <目录> <当前站> <输入> <条件> <下一站> <动作> <验收>`, `编 <目录> <动作号> <程序>`, `上 <目录> <请求号> <当前> <目标>`, `步 <目录> <请求号>`; each mutating command reloads and saves the eleven tables. The input mode skips the generated `gttx://写入|符号|动作|条件|验收` header so output can be fed back.
+
+[User Instruction Summary]
+- Date: 2026-11-28
+- Context: 另一个 AI 未经清单直接重写历史、force push、删 bin 声明、删符号链接；用户追问该不该拒绝
+- Instructions:
+  - 仓库级破坏性操作（改历史、force push、删声明、删文件）必须先出核对清单（删什么/为什么/证据/回滚方法），用户签字后才执行。
+  - 不存在"无清单的删除"——删除声明本身就是"删声明砸秤"的漏洞，不能由 AI 单方面决定。
+  - 密钥从历史中删除≠密钥安全：旧密钥按已泄露处理，必须在所属平台作废轮换。
+
+[Project Knowledge Summary]
+- Date: 2026-11-28
+- Context: Discovered by Agent while verifying hunyuan-rs build after deleting libsodium/libcrypto symlinks
+- Category: Build Methods
+- Instructions:
+  - hunyuan-rs 通过 `extern "C"` 在链接期依赖系统 libsodium/libcrypto；build.rs 的 FORBIDDEN_FILES 禁止创建这些 .so 文件，与链接需求矛盾。
+  - 修复方案：安装系统 dev 包（`libsodium-dev`、`libssl-dev`）提供 `/usr/lib/x86_64-linux-gnu/libsodium.so` 和 `libcrypto.so` 开发链接，链接器可直接找到，无需项目级符号链接。
+  - hunyuan-rs src/bin/ 下有 16 个 .rs 文件但只声明了 6 个 bin；其中 clock_action.rs 和 cocoon_shell.rs 被 lib.rs 作为模块引用，其余 9 个为孤立源文件（不影响构建）。
+  - hunyuan-rs Cargo.toml 声明 46 个 bin 时 40 个无源文件；清理后保留 6 个有源的；mqf-isa 声明 2 个 bin 全部无源，已清零。
