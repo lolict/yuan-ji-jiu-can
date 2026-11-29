@@ -252,29 +252,12 @@ Entries discovered by the Agent during task execution should follow this format:
   - 密钥从历史中删除≠密钥安全：旧密钥按已泄露处理，必须在所属平台作废轮换。
 
 [Project Knowledge Summary]
-- Date: 2026-11-28
-- Context: Discovered by Agent while verifying hunyuan-rs build after deleting libsodium/libcrypto symlinks
+- Date: 2026-11-28~2026-11-29
+- Context: Agent 完成三轮重构：crypto 去系统依赖、嵌套共享数值化、容器自分类按进制标记
 - Category: Build Methods
 - Instructions:
-  - hunyuan-rs 通过 `extern "C"` 在链接期依赖系统 libsodium/libcrypto；build.rs 的 FORBIDDEN_FILES 禁止创建这些 .so 文件，与链接需求矛盾。
-  - 修复方案：安装系统 dev 包（`libsodium-dev`、`libssl-dev`）提供 `/usr/lib/x86_64-linux-gnu/libsodium.so` 和 `libcrypto.so` 开发链接，链接器可直接找到，无需项目级符号链接。
-  - hunyuan-rs src/bin/ 下有 16 个 .rs 文件但只声明了 6 个 bin；其中 clock_action.rs 和 cocoon_shell.rs 被 lib.rs 作为模块引用，其余 9 个为孤立源文件（不影响构建）。
-  - hunyuan-rs Cargo.toml 声明 46 个 bin 时 40 个无源文件；清理后保留 6 个有源的；mqf-isa 声明 2 个 bin 全部无源，已清零。
-
-[Project Knowledge Summary]
-- Date: 2026-11-28
-- Context: Agent 将 hunyuan-rs crypto.rs 从系统 FFI (libsodium + libcrypto) 重写为纯 Rust crate，消除操作系统依赖
-- Category: Build Methods
-- Instructions:
-  - 纯 Rust 加密栈：X25519→x25519-dalek (需 features=["static_secrets"])、安全清零→zeroize、随机数→rand (OsRng)、SHA-256/512→sha2、AES-256-GCM→aes-gcm (aead 0.6, 用 Payload 结构体传 AAD 而非 encrypt_with_ad 方法)、HKDF-SHA256→hkdf。
-  - x25519-dalek 2.x 中 StaticSecret 需 features=["static_secrets"] 才导出；PublicKey 用 From<[u8; 32]> trait 构造，不用 from_bytes。
-  - aes-gcm 0.11 依赖 aead 0.6：Aead trait 在 aes_gcm::aead 下（需 alloc feature，默认开启）；encrypt/decrypt 接受 Payload{msg, aad} 而非单独 encrypt_with_ad 方法。
-  - 重写后构建不再链接 -lsodium/-lcrypto/-lssl；9 个 crypto 测试全部通过；任何机器（含无系统加密库的）可直接 cargo build。
-
-[Project Knowledge Summary]
-- Date: 2026-11-29
-- Context: Agent 将嵌套共享模块从 string 改为数值 ContainerRef（用户再次强调禁用 string 引用符号）
-- Category: Build Methods
-- Instructions:
-  - 嵌套共享数值编码：uint64 高 32 位 = 嵌套深度（namespace），低 32 位 = 最内层实体；距离 = 实体差 mod 254 回绕最小路径；shorten() 把外层句柄实体对齐到最内层槽位实现距离归零。
-  - Nim 坑复用：对象不能用命名参数构造（ContainerRef(kind: x) 非法），须 result 字段赋值；`addr` 是保留字不能当参数名；`let` 声明的对象字段不可再赋值（须用 `var`）；整数字面量参与 uint64 运算要加 'u64 后缀。
+  - hunyuan-rs crypto.rs 纯 Rust 化（x25519-dalek 需 features=["static_secrets"]；aes-gcm 0.11 依赖 aead 0.6 用 Payload{msg,aad}；PublicKey 用 From<[u8;32]> 构造）后不再链接 -lsodium/-lcrypto/-lssl，9 测试全过。
+  - hunyuan-rs Cargo.toml 曾声明 46 个 bin（40 个无源），清理后保留 6 个；src/bin 下另有 16 个 .rs，其中 clock_action.rs 与 cocoon_shell.rs 被 lib.rs 引用，其余为孤立源。
+  - 嵌套共享数值实现：uint64 高 32 位=嵌套深度，低 32 位=最内层实体；distance=实体差 mod 254 回绕最小路径；shorten() 对齐槽位实现距离归零。
+  - 容器自分类：码位表 8 段共 454 码位（U+E000 起）——数字10/声母24/韵母6/韵尾组128/声调160/颜色42/声母大写24/韵母声调60；classify()=数值边界判定不用 string。
+  - Nim 通用坑：对象不能用命名参数构造（须 result 字段赋值）；`addr` 是保留字；`let` 对象字段不可再赋值（用 var）；整数字面量参与 uint64 运算加 'u64 后缀；proc 体末尾勿留裸表达式（用 return）。
