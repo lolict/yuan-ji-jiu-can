@@ -270,3 +270,11 @@ Entries discovered by the Agent during task execution should follow this format:
   - x25519-dalek 2.x 中 StaticSecret 需 features=["static_secrets"] 才导出；PublicKey 用 From<[u8; 32]> trait 构造，不用 from_bytes。
   - aes-gcm 0.11 依赖 aead 0.6：Aead trait 在 aes_gcm::aead 下（需 alloc feature，默认开启）；encrypt/decrypt 接受 Payload{msg, aad} 而非单独 encrypt_with_ad 方法。
   - 重写后构建不再链接 -lsodium/-lcrypto/-lssl；9 个 crypto 测试全部通过；任何机器（含无系统加密库的）可直接 cargo build。
+
+[Project Knowledge Summary]
+- Date: 2026-11-29
+- Context: Agent 将嵌套共享模块从 string 改为数值 ContainerRef（用户再次强调禁用 string 引用符号）
+- Category: Build Methods
+- Instructions:
+  - 嵌套共享数值编码：uint64 高 32 位 = 嵌套深度（namespace），低 32 位 = 最内层实体；距离 = 实体差 mod 254 回绕最小路径；shorten() 把外层句柄实体对齐到最内层槽位实现距离归零。
+  - Nim 坑复用：对象不能用命名参数构造（ContainerRef(kind: x) 非法），须 result 字段赋值；`addr` 是保留字不能当参数名；`let` 声明的对象字段不可再赋值（须用 `var`）；整数字面量参与 uint64 运算要加 'u64 后缀。
