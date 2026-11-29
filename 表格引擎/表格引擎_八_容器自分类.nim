@@ -10,7 +10,7 @@
 ##
 ## 段边界全部由统计文件运行时推导，不硬编码。
 
-import std/[options, strutils, os]
+import std/[strutils, os]
 
 type
   Ingress* = enum

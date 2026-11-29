@@ -14,8 +14,6 @@
 ##   C12 态射:   0=近 1=远 2=无
 ##   C15 信念:   0=近守恒 1=近断裂 2=远共享
 
-import std/[options, strutils, os]
-
 type
   ShareIn* = object
     ingress*: int        # 进制入口（容器自分类）
