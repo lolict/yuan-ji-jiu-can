@@ -262,4 +262,5 @@ Entries discovered by the Agent during task execution should follow this format:
   - 容器自分类：码位表 8 段共 454 码位（U+E000 起）——数字10/声母24/韵母6/韵尾组128/声调160/颜色42/声母大写24/韵母声调60；classify()=数值边界判定不用 string。
   - 容器自分类已改统计活载：段边界与条目全部运行时从 `hanzi-addr/码位表.toml` 推导；码位表段内严格连续（已验证），range 判定=统计条目集合；未统计/越界一律 -1，用户没统计的一律不进。
   - 表格引擎全家族（六嵌套共享/七嵌套相遇/八容器自分类/九表格集成/十CLI总入口）合入 Makefile：`make -C 表格引擎 验` 一条命令总验收（73 项），`make all` 后 `表格引擎 共享/总入/验` 已软链至 `/root/.local/bin/` 直调；十号件依赖八号件统计活载 + 九号件表行编码，编译命令见 Makefile。
+  - 工具链补充（2026-11-30）：bazel 7.4.1（github releases 直下，GCS 被墙）、podman 4.3.1、gdb 13.1、glslangValidator 12.0.0、slangc v2026.23（github releases）、mlir-opt MLIR 13.0.1（apt mlir-13-tools，二进制在 /usr/lib/llvm-13/bin/）。qbe 未装：源码站 git.syphr.fr DNS 不可达。dhdms 4.0 编程语言未找到对应项目（DHMS 是工业物联网公司、DMS 是分布式内存服务，均非语言）。
   - Nim 通用坑：对象不能用命名参数构造（须 result 字段赋值）；`addr` 是保留字；`let` 对象字段不可再赋值（用 var）；整数字面量参与 uint64 运算加 'u64 后缀；proc 体末尾勿留裸表达式（用 return）。
