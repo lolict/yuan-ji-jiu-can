@@ -1,0 +1,23 @@
+# ---- 环境/工具链（不入库） ----
+.cargo/
+.rustup/
+msvc/
+Coq/
+signed_Rocq-Platform-*/
+source_backup_20260801/
+
+# ---- Python 缓存 ----
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# ---- 日志/临时 ----
+*.log
+develop_temp.txt
+pytest_result.txt
+registry_access.log
+wal_00000.log
+temp/
+
+# ---- 子项目（独立仓库） ----
+dhcc/
