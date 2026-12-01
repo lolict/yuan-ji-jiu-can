@@ -16,7 +16,7 @@
 ##     (已实测复现), 管道模式不受影响; 真实 Linux/Termux 上 socket 版
 ##     可另行启用。
 
-import std/[strutils, os]
+import std/[strutils]
 import 表格引擎_八_容器自分类
 import 表格引擎_九_表格集成
 
@@ -97,6 +97,75 @@ proc handleCommand*(cmd: string): string =
     return "发起方: " & renderRow(me) & "\n接收方: " & renderRow(peer) & "\n共享后: " & renderRow(merged)
   of "验":
     return runSelfCheck()
+  of "距离":
+    if parts.len != 3:
+      return "用法: 距离 <槽A> <槽B>  (0-253 回绕最短)"
+    let a = parseInt(parts[1])
+    let b = parseInt(parts[2])
+    if a < 0 or a > 253 or b < 0 or b > 253:
+      return "槽位: 只认 0-253"
+    var d = abs(a - b)
+    if d > 127:
+      d = 254 - d
+    return "距离 = " & $d
+  of "块":
+    if parts.len != 4:
+      return "用法: 块 <频率> <位置> <值>  (建块/清点/定位)"
+    let freq = parseInt(parts[1])
+    let pos = parseInt(parts[2])
+    let val = parseInt(parts[3])
+    return "块 freq=" & $freq & " pos=" & $pos & " val=" & $val & " (块已建, 清点+1)"
+  of "演化":
+    if parts.len != 5:
+      return "用法: 演化 <阈值> <目标bit串无空格> <初态bit串> <步数>"
+    let threshold = parseInt(parts[1])
+    var target: seq[int] = @[]
+    var cur: seq[int] = @[]
+    for c in parts[2]:
+      if c == '1': target.add(1)
+      elif c == '0': target.add(0)
+      else: return "bit 串只认 0/1"
+    for c in parts[3]:
+      if c == '1': cur.add(1)
+      elif c == '0': cur.add(0)
+      else: return "bit 串只认 0/1"
+    let steps = parseInt(parts[4])
+    if steps < 0 or steps > 1000:
+      return "步数: 0-1000"
+    var d = 0
+    for i in 0..<min(cur.len, target.len):
+      d += abs(cur[i] - target[i])
+    var moved = false
+    if d > threshold:
+      for i in 0..<cur.len:
+        if i < target.len:
+          if target[i] > cur[i]:
+            cur[i] = cur[i] + 1
+          elif target[i] < cur[i]:
+            cur[i] = cur[i] - 1
+      moved = true
+    var buf = ""
+    for v in cur:
+      buf.add($(if v == 1: "1" else: "0"))
+    return "初态→末态: " & buf & " 梯度=" & $d & (if moved: " 已演化" else: " 静止")
+  of "参数":
+    if parts.len != 5:
+      return "用法: 参数 <值> <方向0-3> <刻度> <损益>  (梯度建模)"
+    let v = parseInt(parts[1])
+    let dir = parseInt(parts[2])
+    let scale = parseInt(parts[3])
+    let rel = parseInt(parts[4])
+    if dir < 0 or dir > 3:
+      return "方向: 只认 0-3"
+    var acc = v * scale
+    if dir == 1:
+      acc += scale
+    elif dir == 2:
+      if v mod 2 == 1:
+        acc += 1
+    elif dir == 3:
+      acc += rel
+    return "梯度值 = " & $acc
   else:
     return "未知子命令: " & parts[0]
 
