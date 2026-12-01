@@ -74,6 +74,19 @@ proc writeState*(pubSum, pubSol, tick: int) =
     "gttx://状态|公和数=" & $pubSum & "|公解数=" & $pubSol & "|tick=" & $tick & "\n")
 
 
+proc gcdN*(a, b: int): int =
+  var x = a.abs
+  var y = b.abs
+  var done = false
+  while not done:
+    if y == 0:
+      done = true
+    else:
+      let t = y
+      y = x mod y
+      x = t
+  x
+
 proc handleCommand*(cmd: string): string =
   var parts = cmd.splitWhitespace()
   if parts.len == 0:
@@ -131,6 +144,70 @@ proc handleCommand*(cmd: string): string =
     if d > 127:
       d = 254 - d
     return "距离 = " & $d
+  of "参数":
+    if parts.len != 5:
+      return "用法: 参数 <值> <方向0-3> <刻度> <损益>  (梯度建模)"
+    let v = parseInt(parts[1])
+    let dir = parseInt(parts[2])
+    let scale = parseInt(parts[3])
+    let rel = parseInt(parts[4])
+    if dir < 0 or dir > 3:
+      return "方向: 只认 0-3"
+    var acc = v * scale
+    if dir == 1:
+      acc += scale
+    elif dir == 2:
+      if v mod 2 == 1:
+        acc += 1
+    elif dir == 3:
+      acc += rel
+    return "梯度值 = " & $acc
+  of "演化":
+    if parts.len != 5:
+      return "用法: 演化 <阈值> <目标bit串> <初态bit串> <步数>"
+    let threshold = parseInt(parts[1])
+    var target: seq[int] = @[]
+    var cur: seq[int] = @[]
+    for c in parts[2]:
+      if c == '1': target.add(1)
+      elif c == '0': target.add(0)
+      else: return "bit 串只认 0/1"
+    for c in parts[3]:
+      if c == '1': cur.add(1)
+      elif c == '0': cur.add(0)
+      else: return "bit 串只认 0/1"
+    let steps = parseInt(parts[4])
+    if steps < 0 or steps > 1000:
+      return "步数: 0-1000"
+    var d = 0
+    for i in 0..<min(cur.len, target.len):
+      d += abs(cur[i] - target[i])
+    var moved = false
+    if d > threshold:
+      for i in 0..<cur.len:
+        if i < target.len:
+          if target[i] > cur[i]:
+            cur[i] = cur[i] + 1
+          elif target[i] < cur[i]:
+            cur[i] = cur[i] - 1
+      moved = true
+    # 闭环: 演化结果写回状态文件 (公解数并入公和数, tick 递增)
+    if moved:
+      var ps = 0
+      for v in cur:
+        if v != 0:
+          if ps == 0:
+            ps = abs(v)
+          else:
+            ps = gcdN(ps, abs(v))
+          if ps == 1:
+            break
+      let st = readState()
+      writeState(st[0] + ps, ps, st[2] + 1)
+    var buf = ""
+    for v in cur:
+      buf.add($(if v == 1: "1" else: "0"))
+    return "初态→末态: " & buf & " 梯度=" & $d & (if moved: " 已演化" else: " 静止")
   of "块":
     if parts.len != 4:
       return "用法: 块 <频率> <位置> <值>  (建块/清点/定位)"
