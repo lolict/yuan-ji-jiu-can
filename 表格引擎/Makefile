@@ -1,7 +1,7 @@
 NIM ?= nim
 NIMCACHE ?= /tmp/opencode/nimcache
 
-all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器
+all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度
 
 bin/引擎: 主.nim 表.nim 边界.nim
 	mkdir -p bin
@@ -35,6 +35,10 @@ bin/手机服务器: 表格引擎_十二_手机服务器.nim 表格引擎_八_�
 	mkdir -p bin
 	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/手机服务器 表格引擎_十二_手机服务器.nim
 
+bin/频率梯度: 表格引擎_十四_频率梯度.nim
+	mkdir -p bin
+	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/频率梯度 表格引擎_十四_频率梯度.nim
+
 # ── Coq 形式化桥（表格引擎_十一）──
 COQ ?= coqc
 Formal: 表格引擎_十一_Formal.v
@@ -49,7 +53,7 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	@echo "系统架构图已生成: 系统架构图_全量.txt"
 
 # ── 总验收：全家族连跑 ──
-验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器
+验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"
 	./bin/嵌套共享
 	@echo "═══ 表格引擎_七 嵌套相遇 ═══"
@@ -62,5 +66,7 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	./bin/表格引擎十 验
 	@echo "═══ 表格引擎_十二 手机服务器(管道) ═══"
 	printf '总入 1 15 0\n共享 3 40 5 30 0\n总入 7 60 0\n验\n' | ./bin/手机服务器
+	@echo "═══ 表格引擎_十四 频率梯度 ═══"
+	./bin/频率梯度
 
 .PHONY: all 验
