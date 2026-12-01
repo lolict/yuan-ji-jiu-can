@@ -31,6 +31,11 @@ bin/表格引擎十: 表格引擎_十_CLI_总入口.nim 表格引擎_八_容器�
 	mkdir -p bin
 	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/表格引擎十 表格引擎_十_CLI_总入口.nim
 
+# ── Coq 形式化桥（表格引擎_十一）──
+COQ ?= coqc
+Formal: 表格引擎_十一_Formal.v
+	$(COQ) 表格引擎_十一_Formal.v
+
 # ── 总验收：全家族连跑 ──
 验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"

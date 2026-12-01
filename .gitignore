@@ -86,3 +86,11 @@ encoding/z-api.txt
 *.tmp
 .__pipe_*
 *.bmp
+
+# Coq 产物
+*.vo
+*.vok
+*.vos
+*.glob
+*.aux
+.lia.cache
