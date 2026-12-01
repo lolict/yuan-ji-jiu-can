@@ -1,7 +1,7 @@
 NIM ?= nim
 NIMCACHE ?= /tmp/opencode/nimcache
 
-all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度
+all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度
 
 bin/引擎: 主.nim 表.nim 边界.nim
 	mkdir -p bin
@@ -47,6 +47,10 @@ bin/参数化频率梯度: 表格引擎_十六_参数化频率梯度.nim
 	mkdir -p bin
 	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/参数化频率梯度 表格引擎_十六_参数化频率梯度.nim
 
+bin/布尔频率梯度: 表格引擎_十七_布尔频率梯度.nim
+	mkdir -p bin
+	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/布尔频率梯度 表格引擎_十七_布尔频率梯度.nim
+
 # ── Coq 形式化桥（表格引擎_十一）──
 COQ ?= coqc
 Formal: 表格引擎_十一_Formal.v
@@ -61,7 +65,7 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	@echo "系统架构图已生成: 系统架构图_全量.txt"
 
 # ── 总验收：全家族连跑 ──
-验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度
+验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"
 	./bin/嵌套共享
 	@echo "═══ 表格引擎_七 嵌套相遇 ═══"
@@ -78,5 +82,9 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	./bin/频率梯度
 	@echo "═══ 表格引擎_十五 自观测演化 ═══"
 	./bin/自观测演化
+	@echo "═══ 表格引擎_十六 参数化频率梯度 ═══"
+	./bin/参数化频率梯度
+	@echo "═══ 表格引擎_十七 布尔频率梯度 ═══"
+	./bin/布尔频率梯度
 
 .PHONY: all 验
