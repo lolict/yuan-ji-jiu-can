@@ -40,6 +40,14 @@ COQ ?= coqc
 Formal: 表格引擎_十一_Formal.v
 	$(COQ) 表格引擎_十一_Formal.v
 
+# ── 系统架构图（表格引擎_十三）──
+bin/架构图: 表格引擎_十三_系统架构图.nim
+	mkdir -p bin
+	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -o:bin/架构图 表格引擎_十三_系统架构图.nim
+架构图: bin/架构图
+	./bin/架构图 .. > 系统架构图_全量.txt
+	@echo "系统架构图已生成: 系统架构图_全量.txt"
+
 # ── 总验收：全家族连跑 ──
 验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"
