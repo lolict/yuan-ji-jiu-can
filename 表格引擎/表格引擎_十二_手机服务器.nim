@@ -16,7 +16,7 @@
 ##     (已实测复现), 管道模式不受影响; 真实 Linux/Termux 上 socket 版
 ##     可另行启用。
 
-import std/[strutils]
+import std/[strutils, os]
 import 表格引擎_八_容器自分类
 import 表格引擎_九_表格集成
 
@@ -50,6 +50,29 @@ proc runSelfCheck*(): string =
   lines.add("分类样例: " & $classify(stats, 0xE000) & " / " & $classify(stats, 0xE1C5))
   lines.add(selfCheckText(stats))
   result = join(lines, "\n")
+
+proc readState*(): tuple[pubSum, pubSol, tick: int] =
+  ## 读状态文件（进程外持久化的公和数/公解数/tick）
+  result = (0, 0, 0)
+  if not fileExists("状态.chain"):
+    return
+  for line in lines("状态.chain"):
+    let t = line.strip()
+    if t.startsWith("gttx://状态|"):
+      let f = t.split('|')
+      if f.len >= 4:
+        try:
+          result[0] = parseInt(f[1].split('=')[1])
+          result[1] = parseInt(f[2].split('=')[1])
+          result[2] = parseInt(f[3].split('=')[1])
+        except ValueError:
+          discard
+
+proc writeState*(pubSum, pubSol, tick: int) =
+  ## 写状态文件（覆盖写, 追加式时间线由 tick 承担）
+  writeFile("状态.chain",
+    "gttx://状态|公和数=" & $pubSum & "|公解数=" & $pubSol & "|tick=" & $tick & "\n")
+
 
 proc handleCommand*(cmd: string): string =
   var parts = cmd.splitWhitespace()
@@ -115,57 +138,19 @@ proc handleCommand*(cmd: string): string =
     let pos = parseInt(parts[2])
     let val = parseInt(parts[3])
     return "块 freq=" & $freq & " pos=" & $pos & " val=" & $val & " (块已建, 清点+1)"
-  of "演化":
-    if parts.len != 5:
-      return "用法: 演化 <阈值> <目标bit串无空格> <初态bit串> <步数>"
-    let threshold = parseInt(parts[1])
-    var target: seq[int] = @[]
-    var cur: seq[int] = @[]
-    for c in parts[2]:
-      if c == '1': target.add(1)
-      elif c == '0': target.add(0)
-      else: return "bit 串只认 0/1"
-    for c in parts[3]:
-      if c == '1': cur.add(1)
-      elif c == '0': cur.add(0)
-      else: return "bit 串只认 0/1"
-    let steps = parseInt(parts[4])
-    if steps < 0 or steps > 1000:
-      return "步数: 0-1000"
-    var d = 0
-    for i in 0..<min(cur.len, target.len):
-      d += abs(cur[i] - target[i])
-    var moved = false
-    if d > threshold:
-      for i in 0..<cur.len:
-        if i < target.len:
-          if target[i] > cur[i]:
-            cur[i] = cur[i] + 1
-          elif target[i] < cur[i]:
-            cur[i] = cur[i] - 1
-      moved = true
-    var buf = ""
-    for v in cur:
-      buf.add($(if v == 1: "1" else: "0"))
-    return "初态→末态: " & buf & " 梯度=" & $d & (if moved: " 已演化" else: " 静止")
-  of "参数":
-    if parts.len != 5:
-      return "用法: 参数 <值> <方向0-3> <刻度> <损益>  (梯度建模)"
-    let v = parseInt(parts[1])
-    let dir = parseInt(parts[2])
-    let scale = parseInt(parts[3])
-    let rel = parseInt(parts[4])
-    if dir < 0 or dir > 3:
-      return "方向: 只认 0-3"
-    var acc = v * scale
-    if dir == 1:
-      acc += scale
-    elif dir == 2:
-      if v mod 2 == 1:
-        acc += 1
-    elif dir == 3:
-      acc += rel
-    return "梯度值 = " & $acc
+  of "累积":
+    if parts.len != 2:
+      return "用法: 累积 <增量>  (公和数跨进程持久化)"
+    let delta = parseInt(parts[1])
+    if delta < 0:
+      return "增量: 负数不存在"
+    let st = readState()
+    let newSum = st[0] + delta
+    writeState(newSum, st[1], st[2] + 1)
+    return "公和数: " & $(st[0]) & " → " & $newSum & " (tick→" & $(st[2] + 1) & ")"
+  of "查状态":
+    let st = readState()
+    return "公和数=" & $(st[0]) & " 公解数=" & $(st[1]) & " tick=" & $(st[2])
   else:
     return "未知子命令: " & parts[0]
 
