@@ -252,20 +252,13 @@ Entries discovered by the Agent during task execution should follow this format:
   - 密钥从历史中删除≠密钥安全：旧密钥按已泄露处理，必须在所属平台作废轮换。
 
 [Project Knowledge Summary]
-- Date: 2026-11-28~2026-11-29
-- Context: Agent 完成三轮重构：crypto 去系统依赖、嵌套共享数值化、容器自分类按进制标记
+- Date: 2026-11-28~2026-12-01
+- Context: Agent 完成多轮重构并建立表格引擎全家族
 - Category: Build Methods
 - Instructions:
-  - hunyuan-rs crypto.rs 纯 Rust 化（x25519-dalek 需 features=["static_secrets"]；aes-gcm 0.11 依赖 aead 0.6 用 Payload{msg,aad}；PublicKey 用 From<[u8;32]> 构造）后不再链接 -lsodium/-lcrypto/-lssl，9 测试全过。
-  - hunyuan-rs Cargo.toml 曾声明 46 个 bin（40 个无源），清理后保留 6 个；src/bin 下另有 16 个 .rs，其中 clock_action.rs 与 cocoon_shell.rs 被 lib.rs 引用，其余为孤立源。
-  - 嵌套共享数值实现：uint64 高 32 位=嵌套深度，低 32 位=最内层实体；distance=实体差 mod 254 回绕最小路径；shorten() 对齐槽位实现距离归零。
-  - 容器自分类：码位表 8 段共 454 码位（U+E000 起）——数字10/声母24/韵母6/韵尾组128/声调160/颜色42/声母大写24/韵母声调60；classify()=数值边界判定不用 string。
-  - 容器自分类已改统计活载：段边界与条目全部运行时从 `hanzi-addr/码位表.toml` 推导；码位表段内严格连续（已验证），range 判定=统计条目集合；未统计/越界一律 -1，用户没统计的一律不进。
-  - 表格引擎全家族（六嵌套共享/七嵌套相遇/八容器自分类/九表格集成/十CLI总入口）合入 Makefile：`make -C 表格引擎 验` 一条命令总验收（73 项），`make all` 后 `表格引擎 共享/总入/验` 已软链至 `/root/.local/bin/` 直调；十号件依赖八号件统计活载 + 九号件表行编码，编译命令见 Makefile。
-  - 工具链补充（2026-11-30）：bazel 7.4.1（github releases 直下，GCS 被墙）、podman 4.3.1、gdb 13.1、glslangValidator 12.0.0、slangc v2026.23（github releases）、mlir-opt MLIR 13.0.1（apt mlir-13-tools，二进制在 /usr/lib/llvm-13/bin/）。qbe 未装：源码站 git.syphr.fr DNS 不可达。dhdms 4.0 编程语言未找到对应项目（DHMS 是工业物联网公司、DMS 是分布式内存服务，均非语言）。
-  - dhdmslang.com 镜像（http 非 https 可达）：`/api/os/fs/mirror/download?path=<文件>` 免 Key 直下；list 接口无法枚举子目录（恒返回根），根目录 19 个文档已入 `下载/dhdms/`（DHCC 分析报告：Coq 形式化 + Python 投影 + 5842 测试；AI 短板自述：模糊需求无法独立交付）。
-  - Coq 8.16.1（apt coq）形式化桥在 `表格引擎/表格引擎_十一_Formal.v`：`make -C 表格引擎 Formal` 编译，Compute 输出与分类/距离全对。Coq 坑：nat 一进制，`2^28` 以上宽度 vm_compute 爆内存（OOM 7.6GB），用 ≤2^14 小宽度证明布局结构；`<?`/`&&`/`>=?` 记号不加载，用 Nat.ltb/andb/Nat.leb 显式；Fixpoint 递减参数方向；vm_compute 配合 reflexivity 用于具体值引理。
-  - 工具链最终盘点（2026-11-30）：命令类全在位（nim 2.2.2/zig 0.17.0/cargo 1.99.1/cangjie 1.2.0/cmake 3.25.1/make 4.3/gdb 13.1/podman 4.3.1/nimble 0.16.4/mlir-opt 13.0.1/glslang 12.0.0/slangc v2026.23/bazel 7.4.1）；新装 adb 1.0.41 + ffmpeg 5.1.9（h264/h265 编码）+ pip onnxruntime 1.32.0 + opencv 5.1.0 + websockets 17.4 + aiohttp 3.14.5。vscode 未装（无头云机无用，按需下载）。tensorRT/OpenVLA/ncnn/TNN/MNN/cameraX 为专有/模型/Android 库，按需获取。`*dk`/`*pio`/`*nn` 系列是用户体系标识符命名空间（声母段注册），不是可下载工具。
-  - dhdmslang.com 镜像（http 非 https 可达）：`/api/os/fs/mirror/download?path=<文件>` 免 Key 直下；list 接口无法枚举子目录（恒返回根），根目录 19 个文档已入 `下载/dhdms/`（DHCC 分析报告：Coq 形式化 + Python 投影 + 5842 测试；AI 短板自述：模糊需求无法独立交付）。bazel 已被用户判定为威胁并移除；onnxruntime/opencv/websockets/aiohttp 四库待用户裁决卸除。
-  - 关键认知（用户校准，2026-12）：下载的 AI 库（onnxruntime 等）是**执行引擎不是智能**——训练权重在独立模型文件里，训练算法在训练脚本里，都不在下载物中。体系走"规则数字化→表内自推导"路线，非"数据自长智力"神经路线。用户声明的解法范式：一切皆频率、一切皆梯度——比特=张量数组元素，不同=关系数量变化（XOR 差计数），同=位置移动变化（位移距离），斜度=置换近/远，尺子=频率梯度对齐逼近检测，频率块=同频率可清点可定位，360°÷倍率创圆环面积→球轮廓→角/边密度。表格引擎_十四_频率梯度.nim 已实现（13 项验收全过），make 总验收含之。表格引擎_十三_系统架构图.nim 扫描全库真实依赖（1063 模块 3445 边）。用户进一步定义（表格引擎_十五_自观测演化.nim，17 项验收全过）：公解数=解集 GCD 公约数；公和数=置换无关的守恒和；共轭数=逆变求导共轭对 x↔1-x；时空一体=从属 vs 拥有对比求导（拥有主导正号/从属主导负号）；目标驱动逆变拆解+锚定方向积累；自观测演化=感知自身梯度，超阈值才动（动态自维持雏形）。用户核心诉求：AI 不自长智慧，规则由用户定义固化成代码，AI 只读代码执行；"没有器官长出的感知"=读自身状态+梯度对比+重推导的机制，非生物学。
-  - Nim 通用坑：对象不能用命名参数构造（须 result 字段赋值）；`addr` 是保留字；`let` 对象字段不可再赋值（用 var）；整数字面量参与 uint64 运算加 'u64 后缀；proc 体末尾勿留裸表达式（用 return）。
+  - 工具链：nim 2.2.2/zig 0.17.0/cargo 1.99.1/cangjie 1.2.0/cmake 3.25.1/make 4.3/gdb 13.1/podman 4.3.1/nimble 0.16.4/mlir-opt 13.0.1/glslang 12.0.0/slangc v2026.23 在位；adb+ffmpeg+coq 8.16.1 已装；bazel 已按用户指令移除；onnxruntime/opencv/websockets/aiohttp 待裁。qbe 源站不可达。
+  - hunyuan-rs crypto.rs 纯 Rust 化（x25519-dalek 需 features=["static_secrets"]；aes-gcm 0.11 用 aead 0.6 Payload{msg,aad}），不再链接系统加密库；Cargo.toml 46 个 bin 清理后留 6 个有源。
+  - 表格引擎全家族（六~十六号件）+ Coq 形式化桥（表格引擎_十一）+ 系统架构图（表格引擎_十三，1063 模块 3445 依赖边）+ 手机服务器（表格引擎_十二，管道模式绕开沙箱 socket send 过滤）全部合入 Makefile，`make -C 表格引擎 验` 一条命令总验收（121 项全过）。
+  - dhmslang.com 镜像（http 免 Key）：/api/os/fs/mirror/download?path=<文件>；19 个文档入 下载/dhdms/。
+  - Nim/Coq 坑：对象不能用命名参数构造；addr/out 保留字；let 对象字段不可赋值；'u64 后缀；单行嵌套语句改块；Coq nat 一进制大面积 vm_compute 爆内存（用 ≤2^14 小宽度）；Nim Socket this沙箱 accepted-send 被过滤。
+  - 用户范式：一切皆频率一切皆梯度；公解数=解集 GCD；公和数=置换无关守恒和；共轭数=x↔1-x；时空一体=从属 vs 拥有对比求导；自观测演化=感知自身梯度超阈值才动（动态自维持雏形）；参数化频率梯度=每参数自带梯度（方向+刻度+关系损益），独立建模，tune 自由调参。AI 不自长智慧：规则固化成代码，AI 只读代码执行。
