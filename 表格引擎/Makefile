@@ -1,7 +1,7 @@
 NIM ?= nim
 NIMCACHE ?= /tmp/opencode/nimcache
 
-all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十
+all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器
 
 bin/引擎: 主.nim 表.nim 边界.nim
 	mkdir -p bin
@@ -31,13 +31,17 @@ bin/表格引擎十: 表格引擎_十_CLI_总入口.nim 表格引擎_八_容器�
 	mkdir -p bin
 	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/表格引擎十 表格引擎_十_CLI_总入口.nim
 
+bin/手机服务器: 表格引擎_十二_手机服务器.nim 表格引擎_八_容器自分类.nim 表格引擎_九_表格集成.nim
+	mkdir -p bin
+	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/手机服务器 表格引擎_十二_手机服务器.nim
+
 # ── Coq 形式化桥（表格引擎_十一）──
 COQ ?= coqc
 Formal: 表格引擎_十一_Formal.v
 	$(COQ) 表格引擎_十一_Formal.v
 
 # ── 总验收：全家族连跑 ──
-验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十
+验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"
 	./bin/嵌套共享
 	@echo "═══ 表格引擎_七 嵌套相遇 ═══"
@@ -48,5 +52,7 @@ Formal: 表格引擎_十一_Formal.v
 	./bin/表格集成
 	@echo "═══ 表格引擎_十 CLI 总入口 ═══"
 	./bin/表格引擎十 验
+	@echo "═══ 表格引擎_十二 手机服务器(管道) ═══"
+	printf '总入 1 15 0\n共享 3 40 5 30 0\n总入 7 60 0\n验\n' | ./bin/手机服务器
 
 .PHONY: all 验

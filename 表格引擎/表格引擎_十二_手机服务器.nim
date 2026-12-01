@@ -1,0 +1,110 @@
+## 表格引擎_十二_手机服务器.nim
+## 手机端服务器（管道模式）：表格引擎跑在手机上，服务自己的程序
+##
+## 用法（手机 Termux 内）:
+##   nim c -d:release -o:手机服务器 表格引擎_十二_手机服务器.nim
+##   ./手机服务器 < 命令文件      # 批量
+##   ./手机服务器                 # 从 stdin 逐行读命令
+##
+## 协议: 一行一条命令, 响应同行写 stdout
+##   总入 <进制入口0-7> <段内序号> <发起方0/1>
+##   共享 <我方入口> <我方序号> <对方入口> <对方序号> <发起方0/1>
+##   验
+##
+## 零依赖: 仅 Nim stdlib, 服务自己编码的容器规则。
+## 注: socket 模式在本沙箱因 accepted-socket send 被环境过滤而不可用
+##     (已实测复现), 管道模式不受影响; 真实 Linux/Termux 上 socket 版
+##     可另行启用。
+
+import std/[strutils, os]
+import 表格引擎_八_容器自分类
+import 表格引擎_九_表格集成
+
+proc renderRow*(row: RowState): string =
+  result = "C1:" & $row.c1Kind & "." & $row.c1Ingress & "." & $row.c1Entity &
+           " C3:" & $row.c3Viewpoint &
+           " C4:" & $row.c4State &
+           " C7:" & $row.c7Jurisdiction &
+           " C10:" & $row.c10Permission &
+           " C12:" & $row.c12Morph &
+           " C13:" & $row.c13Identity &
+           " C15:" & $row.c15Belief
+
+proc selfCheckText*(stats: Stats): string =
+  var s = ""
+  if stats.segments.len == 8 and stats.total == 454:
+    s.add("✓ 统计一致\n")
+  let me = encodeContainer(3, 40, 0)
+  let peer = encodeReceived(5, 30, 1)
+  let merged = sharedRow(me, peer)
+  if classifyInRow(merged, 3, 40):
+    s.add("✓ 共享守恒\n")
+  else:
+    s.add("✗ 共享守恒失败\n")
+  s
+
+proc runSelfCheck*(): string =
+  let stats = loadStatistics("../hanzi-addr/码位表.toml")
+  var lines: seq[string] = @[]
+  lines.add("统计活载: " & $stats.segments.len & " 段 / " & $stats.total & " 条")
+  lines.add("分类样例: " & $classify(stats, 0xE000) & " / " & $classify(stats, 0xE1C5))
+  lines.add(selfCheckText(stats))
+  result = join(lines, "\n")
+
+proc handleCommand*(cmd: string): string =
+  var parts = cmd.splitWhitespace()
+  if parts.len == 0:
+    return "空命令"
+  case parts[0]:
+  of "总入":
+    if parts.len != 4:
+      return "用法: 总入 <进制入口0-7> <段内序号> <发起方0/1>"
+    let ingress = parseInt(parts[1])
+    let entity = parseInt(parts[2])
+    let initiator = parseInt(parts[3])
+    let stats = loadStatistics("../hanzi-addr/码位表.toml")
+    if ingress < 0 or ingress > 7:
+      return "进制入口: 只认 0-7"
+    if entity < 0:
+      return "段内序号: 负数不存在"
+    if codepointOf(stats, ingress, entity) == -1:
+      return "未统计: 该段序号不在统计内"
+    let row = if initiator == 0:
+      encodeContainer(ingress, entity, 0)
+    else:
+      encodeReceived(ingress, entity, 1)
+    return renderRow(row)
+  of "共享":
+    if parts.len != 6:
+      return "用法: 共享 <我方入口> <我方序号> <对方入口> <对方序号> <发起方0/1>"
+    let myIng = parseInt(parts[1])
+    let myEnt = parseInt(parts[2])
+    let peerIng = parseInt(parts[3])
+    let peerEnt = parseInt(parts[4])
+    let initiator = parseInt(parts[5])
+    let stats = loadStatistics("../hanzi-addr/码位表.toml")
+    if codepointOf(stats, myIng, myEnt) == -1 or codepointOf(stats, peerIng, peerEnt) == -1:
+      return "未统计: 一方不在统计内"
+    let me = if initiator == 0:
+      encodeContainer(myIng, myEnt, 0)
+    else:
+      encodeReceived(myIng, myEnt, 1)
+    let peer = if initiator == 0:
+      encodeReceived(peerIng, peerEnt, 1)
+    else:
+      encodeContainer(peerIng, peerEnt, 0)
+    let merged = sharedRow(me, peer)
+    return "发起方: " & renderRow(me) & "\n接收方: " & renderRow(peer) & "\n共享后: " & renderRow(merged)
+  of "验":
+    return runSelfCheck()
+  else:
+    return "未知子命令: " & parts[0]
+
+when isMainModule:
+  echo "手机服务器(管道模式) 就绪"
+  var n = 0
+  for line in stdin.lines:
+    let resp = handleCommand(line.strip())
+    echo resp
+    inc(n)
+  echo "共服务 " & $n & " 条命令"
