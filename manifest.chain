@@ -1,0 +1,15 @@
+gttx://manifest|范式|范畴|语言|式·时态|式·体|式·约定|式·归属|入口|状态
+gttx://manifest|自有型|自有|nim|过去式|完结式|约定|初心式|own/nim/|生长时
+gttx://manifest|自有型|自有|rust|过去式|完结式|约定|初心式|own/rust/|生长时
+gttx://manifest|自有型|自有|cangjie|过去式|完结式|约定|初心式|own/cangjie/|生长时
+gttx://manifest|自有型|自有|zig|过去式|完结式|约定|初心式|own/zig/|生长时
+gttx://manifest|自有型|自有|wasi|过去式|完结式|约定|初心式|own/wasi/|生长时
+gttx://manifest|工具型|工具|python|过去式|完结式|约定|身外式|tool/python/|运行时
+gttx://manifest|工具型|工具|javascript|过去式|完结式|约定|身外式|tool/javascript/|运行时
+gttx://manifest|工具型|工具|kotlin|过去式|完结式|约定|身外式|tool/kotlin/|运行时
+gttx://manifest|工具型|工具|shell|过去式|完结式|约定|身外式|tool/shell/|运行时
+gttx://manifest|未来式|自有|format|未来式|进行式|约定|初心式|future/format/|生长时
+gttx://manifest|未来式|自有|os|未来式|进行式|约定|初心式|future/os/|生长时
+gttx://manifest|未来式|自有|language|未来式|进行式|约定|初心式|future/language/|生长时
+gttx://manifest|未来式|自有|compiler|未来式|进行式|约定|初心式|future/compiler/|生长时
+gttx://manifest|未来式|自有|digital-life|未来式|进行式|约定|初心式|future/digital-life/|生长时

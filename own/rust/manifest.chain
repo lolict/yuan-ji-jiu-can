@@ -1,0 +1,4 @@
+gttx://rust|范畴|自有型|式|过去式·完结式·约定·初心式|状态|生长时
+gttx://rust|目录|hunyuan-rs|mqf-isa
+gttx://rust|入口|cargo build --manifest-path own/rust/hunyuan-rs/Cargo.toml
+gttx://rust|呼叫|own/nim/|取表格数据
