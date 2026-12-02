@@ -1,7 +1,7 @@
 NIM ?= nim
 NIMCACHE ?= /tmp/opencode/nimcache
 
-all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度 bin/时序自维持 bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理
+all: bin/引擎 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度 bin/时序自维持 bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理 bin/全息投影守恒
 
 bin/引擎: 主.nim 表.nim 边界.nim
 	mkdir -p bin
@@ -69,7 +69,7 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	@echo "系统架构图已生成: 系统架构图_全量.txt"
 
 # ── 总验收：全家族连跑 ──
-验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度 bin/时序自维持 bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理
+验: bin/验 bin/嵌套共享 bin/嵌套相遇 bin/容器自分类 bin/表格集成 bin/表格引擎十 bin/手机服务器 bin/频率梯度 bin/自观测演化 bin/参数化频率梯度 bin/布尔频率梯度 bin/时序自维持 bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理 bin/全息投影守恒
 	@echo "═══ 表格引擎_六 嵌套共享 ═══"
 	./bin/嵌套共享
 	@echo "═══ 表格引擎_七 嵌套相遇 ═══"
@@ -93,7 +93,7 @@ bin/架构图: 表格引擎_十三_系统架构图.nim
 	@echo "═══ 表格引擎_十八 时序自维持 ═══"
 	./bin/时序自维持
 	@echo "═══ 表格引擎_十九 全息链路 ═══"
-	./bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理
+	./bin/全息链路 bin/性能基准 bin/田字格 bin/共享比特 bin/智慧字体 bin/3D文档 bin/梯度文档 bin/全息感知代理 bin/全息投影守恒
 
 .PHONY: all 验
 bin/全息链路: 表格引擎_十九_全息链路.nim
@@ -127,3 +127,7 @@ bin/梯度文档: 表格引擎_二十五_梯度文档.nim
 bin/全息感知代理: 表格引擎_二十六_全息感知代理.nim
 	mkdir -p bin
 	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/全息感知代理 表格引擎_二十六_全息感知代理.nim
+
+bin/全息投影守恒: 表格引擎_二十七_全息投影守恒.nim
+	mkdir -p bin
+	$(NIM) c --hints:off --nimcache:$(NIMCACHE) -d:release -o:bin/全息投影守恒 表格引擎_二十七_全息投影守恒.nim
