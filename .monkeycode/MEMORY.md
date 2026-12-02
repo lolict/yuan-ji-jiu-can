@@ -269,3 +269,10 @@ Entries discovered by the Agent during task execution should follow this format:
 - Instructions:
   - 顶层三范式入口：own/（自有型：rust/cangjie/wasi/slangc/glslang/slang/nim/zig），tool/（工具型：python/go/javascript/kotlin/shell等），future/（未来式：format/os/language/compiler/digital-life）。源代码进语言名文件夹，manifest带范畴标签和"式"字段。MetaIME归工具型。全家族347项在新位置零红。
   - DeepSeek分享6篇全部提取（205万字符）入 下游/deepseek/。第1篇(2qdun33tpnfl59b1ekd)首次提取失败但重试成功(34条26万字符)。
+
+[Project Knowledge Summary]
+- Date: 2026-12-02
+- Context: 布尔极性频率梯度代数·对比度投影实现
+- Category: Build Methods
+- Instructions:
+  - 布尔极性频率梯度代数·对比度投影（own/nim/布尔极性投影.nim，23项验收全通）：一个代理身份约束所有同类对象（投影不是重复）；指向范畴的身份和相位（尺子距离/相位尺度）；容器标量=被包含=从属关系；布尔极性判断（正等于+1/非等于-1）；投影=公约数=不同差分投影到同一公约数；认证→通断判断；通→消掉占用内存的频率和倍率只留代理身份；认知同步→约分投影，认知异步→标量显化相异点。manifest_projection.toml 用代理投影模式（非平铺列表）。
