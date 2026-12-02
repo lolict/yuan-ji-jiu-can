@@ -14,7 +14,7 @@
 
 type
   代理身份* = object
-    身份ID*: int
+    身份编号*: int
     范畴*: string
     相位*: string
     容器*: string
@@ -36,9 +36,9 @@ type
     消除频率*: bool
     留下代理*: bool
 
-proc 布尔极性*(a, b: int): int =
+proc 布尔极性*(对象, b: int): int =
   ## 布尔极性对比度: 正等于(+1) 还是 非等于(-1)
-  if a == b:
+  if 对象 == b:
     result = 1
   else:
     result = -1
@@ -47,15 +47,15 @@ proc 容器标量*(代理: 代理身份, 对象值: int): bool =
   ## 容器标量 = 被包含 = 从属关系
   ## 布尔极性判断: 对象值是否在代理的容器内
   ## 等于 → 被包含(从属), 非等于 → 不被包含
-  case 代理.身份ID:
+  case 代理.身份编号:
   of 1: 对象值 in 1..6      # 底层连接: 6个对象
   of 2: 对象值 in 1..4      # 辅助编程: 4个对象
   of 3: 对象值 in 1..5      # 自有: 5个对象
   of 4: 对象值 in 1..5      # 未来: 5个对象
   else: false
 
-proc gcdN*(a, b: int): int =
-  var x = a.abs
+proc gcdN*(对象, b: int): int =
+  var x = 对象.abs
   var y = b.abs
   var done = false
   while not done:
@@ -82,8 +82,8 @@ proc 投影*(代理: 代理身份, 对象列表: seq[对象项]): 投影结果 =
       公约 = gcdN(公约, 对象.值.abs)
   # 布尔极性: 所有对象对齐(被包含) → 通 → 认证
   var 全部对齐 = true
-  for a in 对齐清单:
-    if not a.被包含:
+  for 对象 in 对齐清单:
+    if not 对象.被包含:
       全部对齐 = false
       break
   result = 投影结果(
@@ -104,15 +104,15 @@ proc 认知异步*(投影结果: 投影结果): bool =
   ## 异步 = 公约数为1 (无法约分, 找出相异点)
   投影结果.公约数 == 1
 
-proc 显化相异*(r: 投影结果): seq[tuple[名字: string, 异点: int]] =
+proc 显化相异*(投影: 投影结果): seq[tuple[名字: string, 异点: int]] =
   ## 异步: 找出相异点, 标量显化
   var 异点清单: seq[tuple[名字: string, 异点: int]] = @[]
   var avg = 0
-  for a in 结果对齐对象:
-    avg += a.值
-  avg = avg div max(结果对齐对象.len, 1)
-  for a in 结果对齐对象:
-    异点清单.add((a.名字, a.值 - avg))
+  for 对象 in 投影.对齐对象:
+    avg += 对象.值
+  avg = avg div max(投影.对齐对象.len, 1)
+  for 对象 in 投影.对齐对象:
+    异点清单.add((对象.名字, 对象.值 - avg))
   异点清单
 
 when isMainModule:
@@ -124,8 +124,8 @@ when isMainModule:
     else: inc(fail); echo "  x ", name
 
   # 1. 一个代理身份约束所有同类对象
-  let 底层代理 = 代理身份(身份ID: 1, 范畴: "底层", 相位: "过去式.完结式.约定式.初心式", 容器: "hw")
-  check("代理: 底层连接身份ID=1", 底层代理.身份ID == 1)
+  let 底层代理 = 代理身份(身份编号: 1, 范畴: "底层", 相位: "过去式.完结式.约定式.初心式", 容器: "hw")
+  check("代理: 底层连接身份编号=1", 底层代理.身份编号 == 1)
   check("代理: 容器=hw", 底层代理.容器 == "hw")
 
   # 2. 指向范畴的身份和相位
@@ -161,7 +161,7 @@ when isMainModule:
   check("显化: ndk异点=-2 (1-3=-2)", 异点[0][1] == -2)
 
   # 8. 另一个代理: 自有数字生命
-  let 自有代理 = 代理身份(身份ID: 3, 范畴: "自有", 相位: "过去式.完结式.约定式.初心式", 容器: "own")
+  let 自有代理 = 代理身份(身份编号: 3, 范畴: "自有", 相位: "过去式.完结式.约定式.初心式", 容器: "own")
   let 自有对象 = @[对象项(名字: "nim", 值: 1), 对象项(名字: "rust", 值: 2), 对象项(名字: "cangjie", 值: 3), 对象项(名字: "zig", 值: 4), 对象项(名字: "wasi", 值: 5)]
   let 结果自有 = 投影(自有代理, 自有对象)
   check("自有: 5个对象", 结果自有.对齐对象.len == 5)
