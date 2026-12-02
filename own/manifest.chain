@@ -1,5 +1,0 @@
-gttx://own|类别|自有数字生命|身份|构建底层|范畴|自有
-gttx://own|用途|数字生命体的构建语言|纯自有代码|唯一入口
-gttx://own|目录|rust|nim|cangjie|zig|wasi
-gttx://own|状态|已有(hunyuan-rs,表格引擎,mqir等)
-gttx://own|呼叫|hw/|底层连接|tool/|辅助工具

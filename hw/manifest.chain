@@ -1,6 +1,0 @@
-gttx://hw|类别|底层连接工具|身份|底层|范畴|自有
-gttx://hw|用途|连接芯片和操作的接口|不构建数字生命|直连硬件
-gttx://hw|目录|ndk|vulkan|alsa|input|v4l2|raw-syscall
-gttx://hw|接口|/dev/dri/renderD128(Vulkan)|/dev/input/eventX(触摸)|ALSA pcm*(音频)|/dev/video*(摄像头)|ioctl/mmap(raw-syscall)
-gttx://hw|状态|待建
-gttx://hw|呼叫|own/nim/|被自有代码调用
