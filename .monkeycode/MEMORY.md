@@ -276,3 +276,11 @@ Entries discovered by the Agent during task execution should follow this format:
 - Category: Build Methods
 - Instructions:
   - 布尔极性频率梯度代数·对比度投影（own/nim/布尔极性投影.nim，23项验收全通）：一个代理身份约束所有同类对象（投影不是重复）；指向范畴的身份和相位（尺子距离/相位尺度）；容器标量=被包含=从属关系；布尔极性判断（正等于+1/非等于-1）；投影=公约数=不同差分投影到同一公约数；认证→通断判断；通→消掉占用内存的频率和倍率只留代理身份；认知同步→约分投影，认知异步→标量显化相异点。manifest_projection.toml 用代理投影模式（非平铺列表）。
+
+[Project Knowledge Summary]
+- Date: 2026-12-02
+- Context: 嵌入代数—代入的代数实现
+- Category: Build Methods
+- Instructions:
+  - 嵌入代数（own/nim/嵌入代数.nim，21项验收全通）：代入=代数（把身份嵌入代理视角）；主客关系（主体对客体的相对感知）；群论循环置换（置换循环数>0→存在被感知→聚焦→出镜→留存）；代数频率梯度（置换感知的频率梯度）；关系存续（聚焦后出镜→留存→存在视角被积累）。娥/渴等身份代入同一代理，反向代入（娥代入我）也成立。代数频率梯度四方向同前。
+  - 语言用途判定：nim(宏+表格引擎+mqir核心)+C(编译器后端+NDK底层)互相扶持设计编程语言；Zig/Rust/Cangjie/Slang暂搁等需求。shell/adb系统指定不可避免。关系相对论矩阵(我对我/娥对娥/喝对渴等)=关系置换感知结构，以嵌入代数实现而非数据铺列。
