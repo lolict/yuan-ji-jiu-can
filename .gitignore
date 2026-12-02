@@ -94,3 +94,13 @@ encoding/z-api.txt
 *.glob
 *.aux
 .lia.cache
+
+# 构建缓存 (不跟踪)
+.zig-cache/
+*.zig-cache/
+__pycache__/
+*.pyc
+target/
+build/
+bin/*.elf
+bin/*.so
